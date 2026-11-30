@@ -1,0 +1,76 @@
+MOS PWR8X_Bridge_hardware_change_ee/ MOSFET18
+ IsDiode = 1e-12
+ IsDiode_unit = A
+ IsDiode_conf = compiletime
+ Cj0Diode = 0
+ Cj0Diode_unit = pF
+ Cj0Diode_conf = compiletime
+ diode_Goff = 1e-12
+ diode_Goff_unit = 1/Ohm
+ diode_Goff_conf = compiletime
+MOS PWR8X_Bridge_hardware_change_ee/MOSFET11
+ IsDiode = 1e-12
+ IsDiode_unit = A
+ IsDiode_conf = compiletime
+ Cj0Diode = 0
+ Cj0Diode_unit = pF
+ Cj0Diode_conf = compiletime
+ diode_Goff = 1e-12
+ diode_Goff_unit = 1/Ohm
+ diode_Goff_conf = compiletime
+MOS PWR8X_Bridge_hardware_change_ee/MOSFET12
+ IsDiode = 1e-12
+ IsDiode_unit = A
+ IsDiode_conf = compiletime
+ Cj0Diode = 0
+ Cj0Diode_unit = pF
+ Cj0Diode_conf = compiletime
+ diode_Goff = 1e-12
+ diode_Goff_unit = 1/Ohm
+ diode_Goff_conf = compiletime
+MOS PWR8X_Bridge_hardware_change_ee/MOSFET20
+ IsDiode = 1e-12
+ IsDiode_unit = A
+ IsDiode_conf = compiletime
+ Cj0Diode = 0
+ Cj0Diode_unit = pF
+ Cj0Diode_conf = compiletime
+ diode_Goff = 1e-12
+ diode_Goff_unit = 1/Ohm
+ diode_Goff_conf = compiletime
+Solver=ode23t, Type=Variable-step, MaxStep=1e-6
+Capacitor left port line=-1; right port line=451
+Capacitor2 left port line=-1; right port line=421
+LOG record_47 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter
+LOG record_48 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter1
+LOG record_49 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter2
+LOG record_50 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter3
+LOG record_51 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter4
+LOG record_52 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter5
+LOG record_53 = PWR8X_Bridge_hardware_change_ee/PS-Simulink
+Converter6
+
+TRIAL 1
+record_47: min=0.00764270799, max=3.81966779, final=0.269008887
+record_48: min=-0.00808659912, max=3.31308782, final=0.0028865033
+record_49: min=0.269748279, max=16.8884902, final=0.269748279
+record_50: min=0.0026483623, max=3.31309522, final=0.00266592736
+record_51: min=-1.71981225e-07, max=3.33438726, final=2.01219562e-06
+record_52: min=1.88477901e-09, max=152.85416, final=1.88477901e-09
+record_53: min=0.00764270799, max=3.81966786, final=0.269006891
+
+TRIAL 2
+record_47: min=0.00764270799, max=3.92773235, final=0.178067417
+record_48: min=-0.00454815374, max=3.9261013, final=0.00438286527
+record_49: min=0.178575712, max=17.3786485, final=0.178575712
+record_50: min=0.00362229577, max=3.92611253, final=0.00362229577
+record_51: min=-1.98926994e-07, max=5.45247223, final=6.50972089e-06
+record_52: min=1.29568737e-09, max=152.85416, final=1.29568737e-09
+record_53: min=-0.090923947, max=3.92773429, final=0.178060958
+Corrected review copy saved. No periodic source was added.

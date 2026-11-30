@@ -1,0 +1,11 @@
+Running latest wiring trial 1
+{错误使用 check_latest_wiring>joinNet (第 75 行)
+第二个端口已有信号线连接
+
+出错 check_latest_wiring (第 39 行)
+        joinNet(mdl,xnet); joinNet(mdl,ynet);
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+出错 run (第 112 行)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - 显示完整堆栈跟踪
+} 

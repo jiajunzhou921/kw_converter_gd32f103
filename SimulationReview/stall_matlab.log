@@ -1,0 +1,23 @@
+
+Running dc48_long
+
+Running dc325
+
+Running dc48_C40seed
+[警告: First solve for initial conditions failed to converge. Trying again with all high priorities relaxed to low.] 
+[> 位置：diagnose_stall (第 33 行)
+位置: run (第 112 行)] 
+[警告: 无法满足所有初始条件。下面列出了所涉及的变量。
+
+无法满足以下变量的目标:
+
+<a href="matlab:simscape.internal.highlightSLStudio({'PWR8X_Bridge_hardware_change_ee/Capacitor1'}, {''})">'Capacitor1.vc'</a> (电容器电压)
+<a href="matlab:simscape.internal.highlightSLStudio({'PWR8X_Bridge_hardware_change_ee/Capacitor1'}, {''})">'Capacitor1.v'</a> (电压)
+<a href="matlab:simscape.internal.highlightSLStudio({'PWR8X_Bridge_hardware_change_ee/NPN Bipolar Transistor'},
+{''})">'NPN_Bipolar_Transistor.Qbc'</a> (Base-collector charge)
+<a href="matlab:simscape.internal.highlightSLStudio({'PWR8X_Bridge_hardware_change_ee/NPN Bipolar Transistor'},
+{''})">'NPN_Bipolar_Transistor.Qbe'</a> (Base-emitter charge)
+] 
+[> 位置：diagnose_stall (第 33 行)
+位置: run (第 112 行)] 
+Stall diagnostics complete.

@@ -1,0 +1,33 @@
+audit_109 = PS-Simulink
+Converter
+audit_111 = PS-Simulink
+Converter1
+audit_159 = PS-Simulink
+Converter2
+audit_115 = PS-Simulink
+Converter3
+audit_119 = PS-Simulink
+Converter4
+audit_124 = PS-Simulink
+Converter5
+audit_134 = PS-Simulink
+Converter6
+
+TRIAL 1
+SID59 lconn1 root_line=464
+SID59 rconn2 root_line=437
+SID61 lconn1 root_line=520
+SID61 rconn2 root_line=458
+SID117 lconn1 root_line=419
+SID117 rconn2 root_line=415
+audit_109 min=2.36927e-06 max=1.7626 final=0.361416
+audit_111 min=2.34604e-06 max=1.76209 final=0.00382333
+audit_115 min=2.34604e-06 max=1.78749 final=0.0038447
+audit_119 min=0 max=0 final=0
+audit_124 min=2.48698e-09 max=0.0473853 final=2.48698e-09
+audit_134 min=2.36927e-06 max=1.7626 final=0.361416
+audit_159 min=0.000239296 max=7.7099 final=0.362391
+Capacitor1 vc: first=0 max=0.00378269 final=0.00378269
+Capacitor3 vc: first=0 max=0.00378346 final=0.00378346
+
+TRIAL 2

@@ -1,0 +1,12 @@
+# Keil 编译产物和本地备份
+Objects/
+Listings/
+
+# Keil 窗口布局，每台电脑不同
+*.uvguix.*
+
+# MATLAB 仿真数据，超过 GitHub 单文件限制
+*.mat
+
+# 本机工作区
+新建文件夹.code-workspace

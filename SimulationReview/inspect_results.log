@@ -1,0 +1,18 @@
+TRIAL 1
+  Simulink.SimulationOutput:
+                   tout: [60444x1 double] 
+
+     SimulationMetadata: [1x1 Simulink.SimulationMetadata] 
+           ErrorMessage: [0x0 char] 
+
+    {'tout'}
+
+TRIAL 2
+  Simulink.SimulationOutput:
+                   tout: [60349x1 double] 
+
+     SimulationMetadata: [1x1 Simulink.SimulationMetadata] 
+           ErrorMessage: [0x0 char] 
+
+    {'tout'}
+
