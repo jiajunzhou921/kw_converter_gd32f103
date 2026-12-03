@@ -22,7 +22,7 @@ void GPIO_Init(void)
 	
     gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_2MHZ, GPIO_PIN_3);
     gpio_init(GPIOB, GPIO_MODE_OUT_PP, GPIO_OSPEED_2MHZ, GPIO_PIN_9);
-    /* PA0 -> VB 分压；PA2 -> U9A 电流检测。ADC 模块不再配置 IO。 */
+    /* PA0 -> PV 分压；PA2 -> U9A 电流检测。ADC 模块不再配置 IO。 */
     gpio_init(GPIOA, GPIO_MODE_AIN, GPIO_OSPEED_2MHZ, GPIO_PIN_0 | GPIO_PIN_2);
     /* PB7 -> Q21 集电极，板上已有上拉。 */
     gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_2MHZ, GPIO_PIN_7);
@@ -88,7 +88,7 @@ bool GPIO_LED_Write(bool pb12_high, bool pb13_high)
 }
 
 
-//PWM外设输出或者输出0
+//设置IO口为PWM外设输出 或者 IO口输出0
 void GPIO_ReferencePWM(bool enable)
 {
 #if PWR8X_MCU_ONLY_TEST

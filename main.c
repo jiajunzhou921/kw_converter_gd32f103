@@ -10,6 +10,7 @@ int main(void)
     }
     PWM_Init();                  /* TIMER1 默认停止，PA3 保持低电平 */
     ADC_Init();                  /* ADC0：PA0 电压、PA2 电流 */
+    PWR8X_MPPT_Init();            /* MPPT 状态复位；默认禁止功率启动 */
 
     /* 当前 gpio.h 中 PWR8X_MCU_ONLY_TEST=1：仅下载器供电测试。
      * PA6 高阻，PA3/PB9 低，PWM/继电器启动被锁住，SWD 保留。
@@ -21,6 +22,7 @@ int main(void)
             PWR8X_Stop();
             while (1) { }       /* 超时后保持停机，复位后重新初始化 */
         }
+        PWR8X_MPPT_Update();     /* 用本次 ADC 数据检查限值、定时扰动占空比 */
         GPIO_ReadAC();          /* 更新 gpio.c 中 PB7 原始电平 */
         Delay_ms(1U);
     }

@@ -2,12 +2,12 @@
 #include "systick.h"
 #include <stddef.h>
 
-volatile uint16_t vb_adc = 0U;
+volatile uint16_t pv_adc = 0U;
 volatile uint16_t current_adc = 0U;
-volatile uint32_t vb_mv = 0U;
+volatile uint32_t pv_mv = 0U;
 volatile uint32_t current_ma = 0U;
-volatile bool adc_ok = FALSE;
-volatile bool adc_saturated = FALSE;
+volatile bool adc_ok = FALSE;  // 是否电压电流两路读取成功
+volatile bool adc_saturated = FALSE;  //是否至少一路满量程
 static bool adc_ready = FALSE;
 
 void ADC_Init(void)
@@ -15,9 +15,9 @@ void ADC_Init(void)
     adc_ready = FALSE;
     adc_ok = FALSE;
     adc_saturated = FALSE;
-    vb_adc = 0U;
+    pv_adc = 0U;
     current_adc = 0U;
-    vb_mv = 0U;
+    pv_mv = 0U;
     current_ma = 0U;
 
     rcu_periph_clock_enable(RCU_ADC0);
@@ -25,14 +25,15 @@ void ADC_Init(void)
     rcu_adc_clock_config(RCU_CKADC_CKAPB2_DIV16);
     adc_deinit(ADC0);
     adc_mode_config(ADC_MODE_FREE);
+	
     adc_special_function_config(ADC0, ADC_SCAN_MODE, DISABLE);
     adc_special_function_config(ADC0, ADC_CONTINUOUS_MODE, DISABLE);
     adc_data_alignment_config(ADC0, ADC_DATAALIGN_RIGHT);
     adc_channel_length_config(ADC0, ADC_REGULAR_CHANNEL, 1U);
-    adc_external_trigger_source_config(ADC0, ADC_REGULAR_CHANNEL,
-                                       ADC0_1_2_EXTTRIG_REGULAR_NONE);
+    adc_external_trigger_source_config(ADC0, ADC_REGULAR_CHANNEL, ADC0_1_2_EXTTRIG_REGULAR_NONE);
     adc_external_trigger_config(ADC0, ADC_REGULAR_CHANNEL, ENABLE);
     adc_enable(ADC0);
+		
     Delay_ms(2U);
     /* 官方库说明 GD32F10X_MD 没有该校准功能，不调用校准等待函数。 */
     adc_ready = TRUE;
@@ -42,11 +43,12 @@ bool ADC_Read(uint8_t channel, uint16_t *value)
 {
     uint32_t start;
     if (!adc_ready || (value == NULL) ||
-        ((channel != ADC_VB_CHANNEL) && (channel != ADC_CURRENT_CHANNEL))) {
+        ((channel != ADC_PV_CHANNEL) && (channel != ADC_CURRENT_CHANNEL))) {
         return FALSE;
     }
     adc_regular_channel_config(ADC0, 0U, channel, ADC_SAMPLETIME_239POINT5);
-    adc_flag_clear(ADC0, ADC_FLAG_EOC);
+    
+		adc_flag_clear(ADC0, ADC_FLAG_EOC);
     start = SysTick_GetTick();
     adc_software_trigger_enable(ADC0, ADC_REGULAR_CHANNEL);
     while (adc_flag_get(ADC0, ADC_FLAG_EOC) == RESET) {
@@ -63,25 +65,25 @@ bool ADC_Read(uint8_t channel, uint16_t *value)
 
 bool ADC_Update(void)
 {
-    uint16_t vb;
+    uint16_t pv;
     uint16_t current;
     adc_ok = FALSE;
-    if (!ADC_Read(ADC_VB_CHANNEL, &vb) ||
+    if (!ADC_Read(ADC_PV_CHANNEL, &pv) ||
         !ADC_Read(ADC_CURRENT_CHANNEL, &current)) {
         return FALSE;
     }
-    vb_adc = vb;
+    pv_adc = pv;
     current_adc = current;
-    vb_mv = ADC_VB_mV(vb);
+    pv_mv = ADC_PV_mV(pv);
     current_ma = ADC_Current_mA(current);
-    adc_saturated = (vb == 4095U) || (current == 4095U);
+    adc_saturated = (pv == 4095U) || (current == 4095U);
     adc_ok = TRUE;
     return TRUE;
 }
 
-uint32_t ADC_VB_mV(uint16_t raw)
+uint32_t ADC_PV_mV(uint16_t raw)
 {
-    /* VB 分压：(82k + 12k + 4.7k) / 4.7k = 21。 */
+    /* PV 分压：(82k + 12k + 4.7k) / 4.7k = 21。 */
     return (uint32_t)((uint64_t)raw * ADC_VREF_MV * 21U / 4095U);
 }
 

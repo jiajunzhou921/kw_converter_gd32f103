@@ -10,7 +10,7 @@
 
 | 引脚 | 板上用途 | 当前测试配置 |
 | --- | --- | --- |
-| PA0 | VB 分压，ADC0_IN0 | 模拟输入 |
+| PA0 | PV 分压，ADC0_IN0 | 模拟输入 |
 | PA2 | U9A 电流检测，ADC0_IN2 | 模拟输入；U9 未供电，不能据此验证实际电流 |
 | PA3 | U5 5脚给定，TIMER1_CH3 | 普通推挽输出低，禁止 PWM |
 | PA6 | 经 R597 33Ω 接 U5 16脚 | 模拟输入模式，高阻，无内部上拉；不是主动输出停机电平 |
@@ -57,7 +57,7 @@ J7 的 3.3V 是整板电源网络，并不是独立 MCU 供电口。U73 AMS1117-
 
 1. 保持功率及其他外部电源断开，先确认下载器的电源设置和板上 3.3V 实测电压。
 2. Keil Rebuild，确认 `Objects/mcu_only_build.log` 为 0 Error、0 Warning，再使用生成的 `Objects/PWR8X_GD32.hex` 下载。
-3. 调试运行后在 Watch 添加 `tick_ms`、`adc_ok`、`vb_adc`、`current_adc`、`ac_level_high`。若运行时不刷新，运行一段时间后暂停查看，再运行并比较。
+3. 调试运行后在 Watch 添加 `tick_ms`、`adc_ok`、`pv_adc`、`current_adc`、`ac_level_high`。若运行时不刷新，运行一段时间后暂停查看，再运行并比较。
 4. `tick_ms` 应随运行增加，ADC 两路转换成功后 `adc_ok` 为 TRUE。单步和暂停时计数停止，属于正常调试现象。
 5. 用仪表检查 PA3、PB9 接近 GND。PA6 是高阻态，电压由外部电路决定，不能要求它固定为 0V 或 3.3V。
 
@@ -69,23 +69,42 @@ J7 的 3.3V 是整板电源网络，并不是独立 MCU 供电口。U73 AMS1117-
 | --- | --- | --- |
 | main.c | 初始化和主循环调用 | 不定义外设采样变量 |
 | gpio.c / gpio.h | 所有 IO 初始化、控制脚和数字输入 | ac_level_high |
-| adc.c / adc.h | ADC0 初始化、两路读取和换算 | vb_adc、current_adc、vb_mv、current_ma、adc_ok、adc_saturated |
+| adc.c / adc.h | ADC0 初始化、两路读取和换算 | pv_adc、current_adc、pv_mv、current_ma、adc_ok、adc_saturated |
 | pwm.c / pwm.h | TIMER1、PA3 给定 PWM | 内部 static 周期、频率和初始化标志 |
 | systick.c / systick.h | 1 ms 时基、计数和延时 | tick_ms |
-| pwr8x.c / pwr8x.h | 整板停止和统一头文件 | 无 |
+| pwr8x.c / pwr8x.h | MPPT 扰动观察、参数、整板停止和统一头文件 | mppt_state、mppt_fault、mppt_duty、mppt_power_mw |
 | pwr8x_it.c / pwr8x_it.h | CPU 异常处理 | 无 |
 
 `main()` 中先 `GPIO_Init()`，再 `SysTick_Init()`；时基成功后执行 `PWM_Init()` 和 `ADC_Init()`。初始化全在主循环之前。启动文件已调用 `SystemInit()`，8 MHz 晶振按现有配置运行到 108 MHz。
 
-主循环依次调用 `ADC_Update()`、`GPIO_ReadAC()`、`Delay_ms(1)`。ADC 超时则 `PWR8X_Stop()` 并等待复位。没有调度器或自动功率启动。
+ADC 初始化后调用 `PWR8X_MPPT_Init()`；主循环依次调用 `ADC_Update()`、`PWR8X_MPPT_Update()`、`GPIO_ReadAC()`、`Delay_ms(1)`。ADC 超时则 `PWR8X_Stop()` 并等待复位。
 
-ADC 为 12 位，采样时间 239.5 周期，ADC 时钟为 APB2/16，单路超时 2 ms。参考电压暂按 3300mV，VB 分压 21 倍，电流换算系数 375/26，均为未标定的标称值。不要在中断里调用阻塞采样和延时。
+ADC 为 12 位，采样时间 239.5 周期，ADC 时钟为 APB2/16，单路超时 2 ms。参考电压暂按 3300mV，PV 分压 21 倍，电流换算系数 375/26，均为未标定的标称值。不要在中断里调用阻塞采样和延时。
 
 ## 以后整板供电时
 
 不要仅把 `PWR8X_MCU_ONLY_TEST` 改成 0 就带功率上电。U5 丝印被磨，当前整板分支沿用“高电平停机”的假设，必须确认实际型号、输入电平、停机极性和上电顺序。高阻 PA6 也不能作为整板供电时可靠的停机措施。
 
-整板分支中 PA6 默认高，PA3/PB9 默认低，PWM 仍不会自动启动。LED 仅在退出 MCU 测试模式、确认极性后，才可用 `LED_OUTPUT_ENABLE` 和初始电平宏启用。
+整板分支中 PA6 默认高，PA3/PB9 默认低。`MPPT_ENABLE=0` 时不自动启动；启用 MPPT 且参数有效后，程序等待 PV 达到下限再启动 PWM 并释放停机。LED 仅在退出 MCU 测试模式、确认极性后，才可用 `LED_OUTPUT_ENABLE` 和初始电平宏启用。
+
+## MPPT 算法与测试
+
+算法在 `pwr8x.c`，参数在 `pwr8x.h`。PA2 接 U9A，测量 PV_IN 经功率级返回 PV_G 的电流；PA3 是经滤波送到 U5 的给定 PWM，不是 MOS 栅极开关频率。功率计算为 `pv_mv * current_ma / 1000`，单位 mW，用 64 位中间值避免乘法溢出。
+
+P&O 每次改变 PA3 占空比后先等待稳定，再累计后续各次 V*I 的平均功率；功率上升沿用方向，下降就反向。死区内继续探测并保留功率比较基准，累计变化超过死区后重新判断。初始调试参数是 100 ms 调节周期、20 ms 稳定时间、至少 16 组不同毫秒的采样、每步 5/1000，占空比与 PV 电压的方向不必预设。它们尚未在实板调优；普通 P&O 不保证部分遮阴时找到全局峰值。
+
+`MPPT_ENABLE` 默认 0，PWM 频率、占空比范围/起点、电压及电流限值默认 0，必须按实测填写。MCU 测试模式始终不启动 MPPT。即使开启 MPPT，参数缺失或矛盾也会报 `MPPT_FAULT_CONFIG` 并保持停机。运行中 ADC 无效/饱和、欠压、过压、过流、PWM 接口失败会锁存故障；处理原因后复位。软件按主循环采样检查，不能替代硬件逐周期限流及保护。程序不自动吸合继电器，测试需准备可吸收输出功率的负载。
+
+最简测试顺序：
+
+1. 保持 `PWR8X_MCU_ONLY_TEST=1`、`MPPT_ENABLE=0`，Keil Rebuild 后下载。Watch 看 `tick_ms`、`adc_ok`、`mppt_state`、`mppt_duty`，应为时基递增、转换成功、`MPPT_DISABLED`、占空比 0；PA3 保持低。U9 未供电时，功率乘积不是真实输入功率。
+2. 运行 `Tests/run_mppt_tests.ps1`，先做不连接实板的算法测试。测试中的 10 kHz、占空比和保护限值只是虚拟参数，不得复制为板级参数；脚本可用 `-Compiler` 指定 MinGW GCC 路径。
+3. 功率级保持受控停机且 U5 正常供电时，用既有 PWM 接口单独验证 PA3 频率、占空比与滤波给定电压，再确认 PA6 停机极性，并标定 PA0/PA2。填好 `pwr8x.h` 的板级参数后，才退出 MCU 测试模式并启用 MPPT。
+4. 在限流、低功率、负载已接好的条件下，Watch 看 `pv_mv`、`current_ma`、`mppt_power_mw`、`mppt_duty`、`mppt_fault`。检查调节方向和保护；用光伏板或光伏模拟器比较不同工况下的跟踪结果。普通恒压电源只能辅助验证控制，不能验证光伏最大功率点。
+
+主机测试编译真实 `pwr8x.c`，模拟 ADC、时间和 PWM，覆盖扰动方向、平均采样、死区累计、限幅、峰值两侧起步、tick 回绕、故障锁存，以及 MCU 模式和无效参数禁止启动。它不验证实板稳定性、PWM 硬件或采样精度。
+
+本轮验证：Keil 固件构建为 0 Error、0 Warning（`Objects/mppt_build.log`）；三组测试源文件均经 ARMClang 编译通过。MinGW 主机测试在本机环境未成功执行，沙箱外执行申请因自动审核模型不可用而未获执行，因此尚无算法运行通过或实板跟踪成功的结论。
 
 ## 构建与备份
 
